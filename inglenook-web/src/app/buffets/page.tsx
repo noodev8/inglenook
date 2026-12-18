@@ -1,127 +1,154 @@
+import type { Metadata } from 'next'
 import Image from 'next/image'
+import { reviewsTagged } from '@/lib/data/reviews'
+import { PageHero } from '@/components/ui/PageHero'
+import { ReviewCard } from '@/components/ui/Reviews'
+import { Facebook, Phone } from '@/components/ui/Icons'
+import { telHref } from '@/lib/format'
+
+export const metadata: Metadata = {
+  title: 'The Little Nook Buffets',
+  description:
+    'Fresh, homemade buffets delivered across Welshpool for birthdays, christenings, funerals, work events and get-togethers. Call Sharon on 07551 428162.',
+}
+
+const BUFFET_PHONE = '07551 428162'
+const BUFFET_FACEBOOK = 'https://www.facebook.com/profile.php?id=61555788602413'
+
+const OCCASIONS = ['Birthdays', 'Christenings', 'Funerals & wakes', 'Work events', 'Leaving dos', 'Get-togethers']
+
+const GALLERY = [
+  {
+    src: '/images/cafe/buffet-afternoon-tea.jpg',
+    alt: 'Afternoon tea box with scones, sandwiches, cupcakes and strawberries',
+    label: 'Afternoon tea boxes',
+    className: 'md:col-span-2 aspect-[3/2]',
+  },
+  {
+    src: '/images/cafe/buffet-sandwiches.jpg',
+    alt: 'Platter of freshly made sandwiches with a variety of fillings',
+    label: 'Sandwich platters',
+    className: 'aspect-[3/4] md:aspect-auto',
+  },
+  {
+    src: '/images/cafe/buffet-savoury.jpg',
+    alt: 'Savoury platter with scotch eggs, sausage rolls, pork pies and quiche',
+    label: 'Savoury platters',
+    className: 'aspect-[3/4]',
+  },
+  {
+    src: '/images/cafe/buffet-crudites.jpg',
+    alt: 'Fresh fruit and vegetable platter with breadsticks and dips',
+    label: 'Fruit & veg platters',
+    className: 'md:col-span-2 aspect-[3/2] md:aspect-auto',
+  },
+]
 
 export default function BuffetsPage() {
+  const tel = telHref(BUFFET_PHONE)
+  const review = reviewsTagged('buffet')[0]
+
   return (
-    <div className="-mt-24 lg:-mt-28">
-      {/* Hero */}
-      <section className="bg-stone-900 text-white pt-24 lg:pt-28">
-        <div className="py-10 sm:py-16 lg:py-24">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="max-w-2xl mx-auto text-center">
-              <p className="text-white/70 text-base sm:text-lg mb-2">Sister Company</p>
-              <h1 className="text-2xl sm:text-4xl lg:text-5xl font-serif text-white mb-4 sm:mb-6">
-                The Little Nook Buffet
-              </h1>
-              <p className="text-white/80 text-sm sm:text-base">
-                From The Inglenook family comes The Little Nook Buffet &mdash; a dedicated
-                buffet delivery service for all occasions. Whether it&apos;s a birthday,
-                christening, funeral, work event, or just a get-together, Sharon and
-                the team will put together something special for you.
-              </p>
-            </div>
-          </div>
-        </div>
+    <>
+      <PageHero
+        kicker="From the Inglenook family"
+        title={
+          <>
+            The Little Nook <span className="flourish text-forest-700">Buffets.</span>
+          </>
+        }
+        intro={
+          <p>
+            A buffet delivery service for every occasion. Whatever you&apos;re celebrating, or remembering, Sharon and the
+            team will put together something special and bring it to your door.
+          </p>
+        }
+        image={{
+          src: '/images/cafe/buffet-savoury.jpg',
+          alt: 'A Little Nook savoury platter with scotch eggs, sausage rolls, pork pie and quiche',
+          position: 'center 35%',
+        }}
+      >
+        <a href={tel} className="btn-primary">
+          <Phone className="h-4 w-4" /> Call Sharon
+        </a>
+        <a href={BUFFET_FACEBOOK} target="_blank" rel="noopener noreferrer" className="btn-ghost text-forest-800">
+          <Facebook className="h-4 w-4" /> Little Nook on Facebook
+        </a>
+      </PageHero>
+
+      {/* Occasions */}
+      <section className="bg-forest-800 py-8 text-cream-50">
+        <ul className="container-x flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-lg font-semibold">
+          {OCCASIONS.map((o) => (
+            <li key={o} className="flex items-center gap-3">
+              <span className="h-1.5 w-1.5 rounded-full bg-yolk-400" aria-hidden />
+              {o}
+            </li>
+          ))}
+        </ul>
       </section>
 
-      {/* Showcase Gallery */}
-      <section className="py-12 lg:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-10 lg:mb-16">
-            <h2 className="text-2xl sm:text-3xl font-serif text-stone-900 mb-4">
-              Fresh, Homemade &amp; Delivered
-            </h2>
-            <p className="text-stone-600 max-w-2xl mx-auto">
-              Everything is freshly prepared and beautifully presented, ready
-              to be delivered straight to your door. Choose from a range of
-              platters and boxes to suit your event.
+      {/* Showcase */}
+      <section className="bg-cream-50 py-20 sm:py-28">
+        <div className="container-x">
+          <div className="grid gap-10 lg:grid-cols-2 lg:items-end">
+            <div>
+              <p className="kicker text-forest-700">What we make</p>
+              <h2 className="mt-4 text-5xl sm:text-6xl">
+                Fresh, homemade <span className="flourish text-forest-700">&amp; delivered.</span>
+              </h2>
+            </div>
+            <p className="text-lg text-ink-soft">
+              Everything is freshly prepared and beautifully presented, ready to be delivered straight to your door.
+              Choose from a range of platters and boxes to suit your event, and just let us know about any vegetarian,
+              vegan or allergy needs.
             </p>
           </div>
 
-          <div className="grid sm:grid-cols-2 gap-6 lg:gap-8">
-            <div className="relative aspect-[4/3] overflow-hidden rounded-lg">
-              <Image
-                src="/images/buffet-1.jpg"
-                alt="Afternoon tea box with scones, sandwiches, cupcakes, and fresh strawberries"
-                fill
-                className="object-cover"
-              />
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-4 pt-12">
-                <p className="text-white font-serif text-lg">Afternoon Tea Boxes</p>
-              </div>
-            </div>
-            <div className="relative aspect-[4/3] overflow-hidden rounded-lg">
-              <Image
-                src="/images/buffet-2.jpg"
-                alt="Freshly made sandwich platters with a variety of fillings"
-                fill
-                className="object-cover"
-              />
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-4 pt-12">
-                <p className="text-white font-serif text-lg">Sandwich Platters</p>
-              </div>
-            </div>
-            <div className="relative aspect-[4/3] overflow-hidden rounded-lg">
-              <Image
-                src="/images/buffet-3.jpg"
-                alt="Savoury platter with scotch eggs, sausage rolls, pork pies, and quiche"
-                fill
-                className="object-cover"
-              />
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-4 pt-12">
-                <p className="text-white font-serif text-lg">Savoury Platters</p>
-              </div>
-            </div>
-            <div className="relative aspect-[4/3] overflow-hidden rounded-lg">
-              <Image
-                src="/images/buffet-4.jpg"
-                alt="Fresh fruit and vegetable platter with breadsticks and dips"
-                fill
-                className="object-cover"
-              />
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-4 pt-12">
-                <p className="text-white font-serif text-lg">Fresh Fruit &amp; Veg</p>
-              </div>
-            </div>
+          <div className="mt-12 grid auto-rows-[minmax(240px,auto)] gap-4 md:grid-cols-3">
+            {GALLERY.map((g) => (
+              <figure key={g.src} className={`card group relative ${g.className}`}>
+                <Image
+                  src={g.src}
+                  alt={g.alt}
+                  fill
+                  sizes="(min-width: 768px) 60vw, 100vw"
+                  className="object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+                />
+                <figcaption className="absolute bottom-4 left-4 rounded-full bg-cream-50/90 px-4 py-2 text-sm font-semibold text-ink backdrop-blur">
+                  {g.label}
+                </figcaption>
+              </figure>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* Get in Touch */}
-      <section className="py-12 lg:py-20 bg-stone-50">
-        <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-2xl sm:text-3xl font-serif text-stone-900 mb-4">
-            Get in Touch
-          </h2>
-          <p className="text-stone-600 mb-8">
-            To discuss your event, get a quote, or place an order, contact Sharon
-            who manages all buffet enquiries. You can also find us on Facebook for
-            the latest platters, offers, and availability.
-          </p>
-
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <a
-              href="tel:07551428162"
-              className="inline-flex items-center gap-2 px-6 py-3 bg-amber-600 text-white font-medium hover:bg-amber-700 transition-colors"
-            >
-              <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" strokeWidth="1.5" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z" />
-              </svg>
-              07551 428162
-            </a>
-            <a
-              href="https://www.facebook.com/profile.php?id=61555788602413"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-6 py-3 bg-stone-800 text-white font-medium hover:bg-stone-700 transition-colors"
-            >
-              <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z" />
-              </svg>
-              Facebook Page
-            </a>
+      {/* Review + contact */}
+      <section className="bg-cream-100 py-20 sm:py-24">
+        <div className="container-x grid items-center gap-6 lg:grid-cols-2">
+          {review && <ReviewCard review={review} />}
+          <div className="flex flex-col justify-between gap-8 rounded-[var(--radius-card)] bg-forest-900 p-8 text-cream-50 sm:p-10">
+            <div>
+              <p className="kicker text-yolk-400">Get a quote</p>
+              <h2 className="mt-4 text-4xl sm:text-5xl">Talk to Sharon.</h2>
+              <p className="mt-4 text-lg text-cream-100/85">
+                Sharon looks after all buffet enquiries. Give her a call to talk through your event, get a quote or
+                place an order. You&apos;ll also find the latest platters and offers on Facebook.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <a href={tel} className="btn-yolk text-lg">
+                <Phone className="h-5 w-5" /> {BUFFET_PHONE}
+              </a>
+              <a href={BUFFET_FACEBOOK} target="_blank" rel="noopener noreferrer" className="btn-ghost-light">
+                <Facebook className="h-4 w-4" /> Facebook
+              </a>
+            </div>
           </div>
         </div>
       </section>
-    </div>
+    </>
   )
 }

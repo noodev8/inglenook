@@ -2,8 +2,6 @@
  * Core type definitions for venue data.
  *
  * These types define the contract between the frontend and the Venue Manager API.
- * V1: Populated from local mock data
- * V2+: Populated from Venue Manager API
  */
 
 // =============================================================================
@@ -154,62 +152,6 @@ export type DietaryTag =
   | 'spicy'
 
 // =============================================================================
-// ACCOMMODATION
-// =============================================================================
-
-export interface Accommodation {
-  description: string
-  bookingUrl: string          // eviivo link
-  bookingPhone?: string
-  bookingEmail?: string
-  features: string[]          // "Pet-friendly", "Free WiFi", etc.
-  awards?: Award[]
-  rooms: Room[]
-}
-
-export interface Room {
-  id: string
-  name: string                // "The Montgomery Suite"
-  description: string
-  type: RoomType
-  sleeps: number
-  features: string[]          // "En-suite", "King bed", "Garden view"
-  images: GalleryImage[]
-  isAvailable: boolean
-  sortOrder: number
-}
-
-export type RoomType =
-  | 'single'
-  | 'double'
-  | 'twin'
-  | 'family'
-  | 'suite'
-
-// =============================================================================
-// EXPLORE (Local Attractions)
-// =============================================================================
-
-export interface Attraction {
-  id: string
-  name: string                // "Powis Castle"
-  description: string
-  distance?: string           // "5 miles", "20 yards"
-  websiteUrl?: string
-  category: AttractionCategory
-  image?: GalleryImage
-  sortOrder: number
-}
-
-export type AttractionCategory =
-  | 'heritage'
-  | 'nature'
-  | 'activities'
-  | 'dining'
-  | 'shopping'
-  | 'transport'
-
-// =============================================================================
 // GALLERY
 // =============================================================================
 
@@ -225,25 +167,4 @@ export interface GalleryImage {
 export interface GalleryResponse {
   images: GalleryImage[]
   totalCount: number
-}
-
-// =============================================================================
-// PAGE CONTENT (for flexible sections)
-// =============================================================================
-
-export interface PageSection {
-  id: string
-  title?: string
-  content: string             // HTML or markdown content
-  image?: GalleryImage
-  layout: 'text-only' | 'image-left' | 'image-right' | 'image-above'
-  sortOrder: number
-}
-
-// Used for pages like Restaurant, About, Explore intro text
-export interface PageContent {
-  title: string
-  subtitle?: string
-  heroImage?: GalleryImage
-  sections: PageSection[]
 }

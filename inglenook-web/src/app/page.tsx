@@ -1,203 +1,430 @@
-import Link from 'next/link'
 import Image from 'next/image'
-import { HeroCarousel } from '@/components/home'
-import { HexagonPattern } from '@/components/ui'
-import { getVenueInfo } from '@/lib/services/venue'
+import Link from 'next/link'
+import { getOpeningHours, getVenueInfo } from '@/lib/services/venue'
+import { isOpenSevenDays } from '@/lib/hours'
+import { reviews } from '@/lib/data/reviews'
+import { OpenStatus } from '@/components/ui/OpenStatus'
+import { HoursList } from '@/components/ui/HoursList'
+import { RatingsRow } from '@/components/ui/Reviews'
+import { ReviewRow } from '@/components/ui/ReviewRow'
+import { LeafSprig, Marquee } from '@/components/ui/Decor'
+import { Sticker } from '@/components/ui/Sticker'
+import { DIRECTIONS_URL, MapEmbed } from '@/components/ui/MapEmbed'
+import { ArrowRight, Bag, Bike, Cup, Gift, Heart, Paw, Phone, Pin, Sun } from '@/components/ui/Icons'
+import { telHref, fullStreet } from '@/lib/format'
 
 export default async function HomePage() {
-  const venue = await getVenueInfo()
+  const [venue, hours] = await Promise.all([getVenueInfo(), getOpeningHours()])
+  const tel = telHref(venue.contact.phone)
+  const sevenDays = isOpenSevenDays(hours)
 
   return (
-    <div className="-mt-24 lg:-mt-28">
-      {/* Hero Section - 16:9 with min-height for mobile */}
-      <section className="relative bg-stone-900 text-white">
-        <div className="relative aspect-[16/9] min-h-[400px] sm:min-h-[450px]">
-          <HeroCarousel venueName={venue.name} />
-          <div className="absolute inset-0 bg-gradient-to-tr from-stone-900/60 via-transparent to-transparent" />
+    <>
+      {/* ------------------------------------------------------------ Hero */}
+      <section className="grain relative overflow-hidden bg-cream-100">
+        <LeafSprig className="pointer-events-none absolute -left-12 top-24 hidden h-[420px] w-56 text-forest-800/[0.07] lg:block" />
+        <div className="container-x grid items-center gap-14 pb-16 pt-10 sm:pt-14 lg:grid-cols-12 lg:gap-10 lg:pb-24">
+          <div className="lg:col-span-6 xl:col-span-6">
+            <div className="motion-safe:animate-rise">
+              <OpenStatus hours={hours} />
+            </div>
+            <h1 className="mt-6 text-[3.1rem] motion-safe:animate-rise sm:text-7xl xl:text-[5.4rem]" style={{ animationDelay: '80ms' }}>
+              Proper breakfasts, good coffee &amp; a{' '}
+              <span className="flourish text-forest-700">warm welcome.</span>
+            </h1>
+            <p
+              className="mt-6 max-w-lg text-lg leading-relaxed text-ink-soft motion-safe:animate-rise sm:text-xl"
+              style={{ animationDelay: '160ms' }}
+            >
+              A family-friendly café on {fullStreet(venue.address.line1)} in the heart of{' '}
+              {venue.address.town}. Freshly cooked food, homemade cakes and honest prices
+              {sevenDays ? ', seven days a week' : ''}.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3 motion-safe:animate-rise" style={{ animationDelay: '240ms' }}>
+              <Link href="/menus" className="btn-primary">
+                See the menu <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link href="/visit" className="btn-ghost text-forest-800">
+                <Pin className="h-4 w-4" /> Find us
+              </Link>
+            </div>
+            <div className="mt-10 motion-safe:animate-rise" style={{ animationDelay: '320ms' }}>
+              <RatingsRow />
+            </div>
+          </div>
 
-          <div className="absolute bottom-0 left-0 right-0 pb-20 sm:pb-28 lg:pb-36">
-            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-              <div className="max-w-xl">
-                <h1 className="text-3xl sm:text-4xl lg:text-5xl font-serif text-white mb-4 drop-shadow-lg">
-                  {venue.name},
-                  <br />
-                  {venue.address.town}
-                </h1>
-                <Link
-                  href="/menus"
-                  className="inline-flex items-center gap-2 text-white/90 hover:text-white transition-colors group"
-                >
-                  <span className="border-b border-white/50 group-hover:border-white">View Our Menus</span>
-                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" strokeWidth="2" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
-                  </svg>
-                </Link>
+          {/* Photo collage */}
+          <div className="relative mx-auto w-full max-w-xl lg:col-span-6 lg:max-w-none">
+            <div className="card relative ml-auto aspect-[4/5] w-[86%] -rotate-[1.5deg] shadow-[0_40px_80px_-40px_rgba(13,31,22,0.7)] sm:aspect-[5/5]">
+              <Image
+                src="/images/cafe/shopfront-day.jpg"
+                alt="The Inglenook Café shopfront on Union Street with its covered seating area in the sunshine"
+                fill
+                priority
+                sizes="(min-width: 1024px) 45vw, 90vw"
+                className="object-cover object-[30%_center] contrast-[1.08] saturate-[1.12]"
+              />
+            </div>
+            <div className="card absolute -bottom-8 left-0 aspect-[4/3] w-[52%] rotate-[3deg] border-[6px] border-cream-50 shadow-2xl">
+              <Image
+                src="/images/cafe/breakfast-menu.jpg"
+                alt="A cooked breakfast with beans, egg, sausages and a hash brown next to the Inglenook menu"
+                fill
+                sizes="(min-width: 1024px) 24vw, 50vw"
+                className="object-cover"
+              />
+            </div>
+            <Sticker
+              text="Dogs welcome ✦ Bikers welcome ✦ "
+              className="absolute -top-6 left-[6%] h-32 w-32 sm:h-36 sm:w-36"
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* ------------------------------------------------------------ Marquee */}
+      <Marquee
+        className="bg-forest-800 py-5 text-2xl font-bold tracking-tight text-cream-50 sm:text-3xl"
+        items={[
+          'All-day breakfasts',
+          'Omelettes',
+          'Homemade cakes',
+          'Ciabattas',
+          'Jacket potatoes',
+          'Weekly specials',
+          'Takeaway',
+          'Dogs welcome',
+          'Bikers welcome',
+        ]}
+      />
+
+      {/* ------------------------------------------------------------ Food bento */}
+      <section className="bg-cream-50 py-20 sm:py-28">
+        <div className="container-x">
+          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+            <div>
+              <p className="kicker text-forest-700">What&apos;s cooking</p>
+              <h2 className="mt-4 max-w-2xl text-5xl sm:text-6xl">
+                Hearty, homemade <span className="flourish text-forest-700">&amp; never fussy.</span>
+              </h2>
+            </div>
+            <p className="max-w-md text-lg text-ink-soft">
+              Breakfasts, including a veggie option, are served all day. Check out the specials board, and you
+              really have to try the omelettes.
+            </p>
+          </div>
+
+          <div className="mt-12 grid auto-rows-[minmax(220px,auto)] gap-4 sm:grid-cols-2 lg:grid-cols-12 lg:gap-5">
+            <BentoTile
+              className="sm:col-span-2 lg:col-span-7 lg:row-span-2"
+              image="/images/cafe/breakfast.jpg"
+              alt="A full breakfast with bacon, sausages, egg, hash browns, beans, mushrooms and toast"
+              position="center 70%"
+              title="All-day breakfasts"
+              text="From an Early Bird to the Mighty Breakfast, with veggie and Slimming World options too. Served all day."
+              big
+            />
+            <BentoTile
+              className="lg:col-span-5"
+              image="/images/cafe/coffee.jpg"
+              alt="A frothy coffee in a stoneware cup on a leaf-print tablecloth"
+              title="Coffee & cake"
+              text="Proper coffee, teas, milkshakes and homemade bakes."
+            />
+            <BentoTile
+              className="lg:col-span-5"
+              image="/images/cafe/christmas-turkey-cob.jpg"
+              alt="Festive turkey cobs with roast potatoes, cranberry sauce and gravy"
+              position="center 40%"
+              title="Weekly specials"
+              text="Home-cooked dinners on the board every week, like our festive turkey cob."
+            />
+            <BentoTile
+              className="lg:col-span-4"
+              image="/images/cafe/iced-drinks.jpg"
+              alt="An iced matcha and a caramel iced coffee on an outdoor table in front of the café"
+              position="center 70%"
+              title="Takeaway too"
+              text="Grab a brew, a bap or a full meal to go."
+              icon={<Bag className="h-5 w-5" />}
+            />
+            <BentoTile
+              className="lg:col-span-4"
+              image="/images/stock/dog-at-table.jpg"
+              alt="A small terrier resting its chin on a café table"
+              position="center 30%"
+              title="Dogs welcome"
+              text="Inside and out. Our four-legged regulars always get a fuss made of them."
+              icon={<Paw className="h-5 w-5" />}
+            />
+            <Link
+              href="/menus"
+              className="group relative flex flex-col justify-between overflow-hidden rounded-[var(--radius-card)] bg-yolk-500 p-7 text-ink lg:col-span-4"
+            >
+              <Cup className="h-10 w-10" />
+              <div>
+                <p className="text-3xl font-bold tracking-tight">See the full menu</p>
+                <p className="mt-2 text-ink/75">Breakfasts, burgers, omelettes, kids&apos; meals and more.</p>
               </div>
-            </div>
+              <span className="absolute right-6 top-6 grid h-12 w-12 place-items-center rounded-full bg-ink text-cream-50 transition-transform duration-300 group-hover:-rotate-45">
+                <ArrowRight className="h-5 w-5" />
+              </span>
+            </Link>
           </div>
         </div>
       </section>
 
-      {/* Welcome Section */}
-      <section className="py-16 lg:py-24">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl mx-auto text-center">
-            <h2 className="text-3xl lg:text-4xl font-serif text-stone-900 mb-6">
-              Good Food, Honest Prices, a Warm Welcome
+      {/* ------------------------------------------------------------ Story */}
+      <section className="grain relative overflow-hidden bg-forest-900 py-20 text-cream-50 sm:py-28">
+        <div className="container-x grid items-center gap-14 lg:grid-cols-2">
+          <div className="relative">
+            <div className="card relative aspect-[4/3] shadow-2xl">
+              <Image
+                src="/images/cafe/interior.jpg"
+                alt="Window seats looking out over Union Street towards Welshpool's clock tower"
+                fill
+                sizes="(min-width: 1024px) 50vw, 100vw"
+                className="object-cover"
+              />
+            </div>
+            <div className="card absolute -bottom-10 -right-2 hidden aspect-[3/4] w-40 rotate-[4deg] border-[6px] border-forest-900 shadow-2xl sm:block lg:-right-8 lg:w-48">
+              <Image
+                src="/images/cafe/team.jpg"
+                alt="The Inglenook team pulling faces for a selfie in the kitchen"
+                fill
+                sizes="200px"
+                className="object-cover"
+              />
+            </div>
+          </div>
+          <div>
+            <p className="kicker text-yolk-400">Your local on Union Street</p>
+            <h2 className="mt-4 text-5xl sm:text-6xl">
+              Cosy inside, <span className="flourish text-yolk-400">sunny outside.</span>
             </h2>
-            <p className="text-stone-600 text-lg mb-4">
-              {venue.name} is a family-run cafe in the heart of {venue.address.town}, serving freshly
-              prepared breakfasts, lunches and homemade cakes using locally sourced ingredients
-              at prices that won&apos;t break the bank.
-            </p>
-            <p className="text-stone-600 text-lg mb-8">
-              Whether you&apos;re popping in for a coffee, settling down for one of our famous
-              all-day breakfasts, or treating yourself to something from our daily specials,
-              you&apos;ll always find a friendly face and a cosy seat waiting for you.
-            </p>
-            <div className="flex flex-wrap justify-center gap-4">
-              <span className="inline-flex items-center gap-2 px-4 py-2 bg-stone-100 text-stone-700 text-sm font-medium rounded-full">
-                <svg className="w-4 h-4 text-amber-600" fill="none" viewBox="0 0 24 24" strokeWidth="1.5" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
-                </svg>
-                Outdoor Seating
-              </span>
-              <span className="inline-flex items-center gap-2 px-4 py-2 bg-stone-100 text-stone-700 text-sm font-medium rounded-full">
-                <svg className="w-4 h-4 text-amber-600" fill="none" viewBox="0 0 24 24" strokeWidth="1.5" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 21v-7.5a.75.75 0 01.75-.75h3a.75.75 0 01.75.75V21m-4.5 0H2.36m11.14 0H18m0 0h3.64m-1.39 0V9.349m-16.5 11.65V9.35m0 0a3.001 3.001 0 003.75-.615A2.993 2.993 0 009.75 9.75c.896 0 1.7-.393 2.25-1.016a2.993 2.993 0 002.25 1.016c.896 0 1.7-.393 2.25-1.016a3.001 3.001 0 003.75.614m-16.5 0a3.004 3.004 0 01-.621-4.72L4.318 3.44A1.5 1.5 0 015.378 3h13.243a1.5 1.5 0 011.06.44l1.19 1.189a3 3 0 01-.621 4.72m-13.5 8.65h3.75a.75.75 0 00.75-.75V13.5a.75.75 0 00-.75-.75H6.75a.75.75 0 00-.75.75v3.15c0 .415.336.75.75.75z" />
-                </svg>
-                Dine In
-              </span>
-              <span className="inline-flex items-center gap-2 px-4 py-2 bg-stone-100 text-stone-700 text-sm font-medium rounded-full">
-                <svg className="w-4 h-4 text-amber-600" fill="none" viewBox="0 0 24 24" strokeWidth="1.5" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
-                </svg>
-                Dog Friendly
-              </span>
+            <div className="mt-6 space-y-4 text-lg leading-relaxed text-cream-100/85">
+              <p>
+                Pull up a stool by the window and watch Welshpool go by, settle in under the stained glass, or grab a
+                table in our covered outdoor seating area if you&apos;re one of our hardier guests.
+              </p>
+              <p>
+                Locals, families, walkers, workers in hi-vis and bikers on the way to the coast all end up here, and
+                our team will look after every one of them.
+              </p>
             </div>
+            <ul className="mt-8 grid grid-cols-2 gap-3 text-[0.95rem] sm:grid-cols-3">
+              {[
+                { icon: <Sun className="h-5 w-5" />, label: 'Covered outdoor seating' },
+                { icon: <Paw className="h-5 w-5" />, label: 'Dog friendly' },
+                { icon: <Bike className="h-5 w-5" />, label: 'Bike & Brew Passport stop' },
+                { icon: <Bag className="h-5 w-5" />, label: 'Takeaway' },
+                { icon: <Heart className="h-5 w-5" />, label: 'Highchairs & baby changing' },
+                { icon: <Cup className="h-5 w-5" />, label: 'Table service' },
+              ].map((f) => (
+                <li key={f.label} className="flex items-center gap-2.5 rounded-2xl bg-cream-50/[0.07] px-3.5 py-3">
+                  <span className="text-yolk-400">{f.icon}</span>
+                  {f.label}
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>
 
-      {/* Restaurant Section */}
-      <section className="py-16 lg:py-24 bg-stone-100 overflow-hidden">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid md:grid-cols-2 gap-12 items-center">
-            <div className="relative">
-              {/* Hexagon Pattern - behind image */}
-              <HexagonPattern className="absolute -left-16 -bottom-16 w-64 h-64 opacity-60 hidden md:block" />
-              <div className="relative aspect-[4/3] overflow-hidden z-10">
+      {/* ------------------------------------------------------------ Reviews */}
+      <section className="overflow-hidden bg-cream-100 py-20 sm:py-28">
+        <div className="container-x">
+          <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
+            <div>
+              <p className="kicker text-forest-700">Kind words</p>
+              <h2 className="mt-4 max-w-2xl text-5xl sm:text-6xl">
+                Don&apos;t just take <span className="flourish text-forest-700">our word for it.</span>
+              </h2>
+            </div>
+            <div className="lg:shrink-0">
+              <RatingsRow />
+            </div>
+          </div>
+        </div>
+        <div className="mt-12">
+          <ReviewRow items={reviews} />
+        </div>
+      </section>
+
+      {/* ------------------------------------------------------------ Community */}
+      <section className="relative overflow-hidden bg-forest-950 py-20 text-cream-50 sm:py-28">
+        <Image
+          src="/images/stock/fairy-lights.jpg"
+          alt=""
+          fill
+          sizes="100vw"
+          className="object-cover opacity-25"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-forest-950 via-forest-950/90 to-forest-950/40" />
+        <div className="container-x relative grid items-center gap-14 lg:grid-cols-12">
+          <div className="lg:col-span-6">
+            <p className="kicker text-yolk-400">December 2026 – February 2027</p>
+            <h2 className="mt-4 text-5xl sm:text-6xl">
+              The Welshpool <span className="flourish text-yolk-400">Foodbank.</span>
+            </h2>
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-cream-100/85">
+              This winter Corey and the Inglenook team are running the Welshpool Foodbank, backed by businesses all
+              round the town and our local councillors. Anyone who needs a hand can come along and take what they need
+              for themselves and their children.
+            </p>
+            <p className="mt-4 max-w-xl text-lg leading-relaxed text-cream-100/85">
+              Donations of food and toys can be dropped off at the foodbank or right here at the café.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link href="/community#foodbank" className="btn-yolk">
+                How to help <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link href="/community" className="btn-ghost-light">
+                Our community work
+              </Link>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-4 lg:col-span-6">
+            <div className="card relative aspect-[3/4] -rotate-2">
+              <Image
+                src="/images/community/foodbank-shelves-2.jpg"
+                alt="Foodbank shelves stocked with long-life milk, soups, tins and jars"
+                fill
+                sizes="(min-width: 1024px) 25vw, 50vw"
+                className="object-cover"
+              />
+            </div>
+            <div className="mt-10 space-y-4">
+              <div className="card relative aspect-[4/3] rotate-2">
                 <Image
-                  src="/images/breakfast-1.jpg"
-                  alt={`Freshly prepared breakfast at ${venue.name}`}
+                  src="/images/community/fire-crew-christmas.jpg"
+                  alt="Christmas meals and presents being handed over to the local fire crew"
                   fill
+                  sizes="(min-width: 1024px) 25vw, 50vw"
                   className="object-cover"
                 />
               </div>
-              {/* Hexagon Pattern - extends below */}
-              <HexagonPattern className="absolute -right-8 -bottom-12 w-48 h-48 opacity-60 hidden md:block" />
+              <ul className="space-y-2 text-sm text-cream-100/85">
+                <li className="flex gap-2">
+                  <Gift className="h-5 w-5 shrink-0 text-yolk-400" /> Free Christmas dinners
+                </li>
+                <li className="flex gap-2">
+                  <Heart className="h-5 w-5 shrink-0 text-yolk-400" /> Christmas Day meals for the air ambulance crew
+                </li>
+                <li className="flex gap-2">
+                  <Sun className="h-5 w-5 shrink-0 text-yolk-400" /> Kids eat free in the summer holidays
+                </li>
+              </ul>
             </div>
-            <div>
-              <h2 className="text-3xl lg:text-4xl font-serif text-stone-900 mb-6">
-                Breakfasts, Lunches &amp; Everything In Between
+          </div>
+        </div>
+      </section>
+
+      {/* ------------------------------------------------------------ Buffets */}
+      <section className="bg-cream-50 py-20 sm:py-28">
+        <div className="container-x">
+          <div className="grid items-center gap-10 overflow-hidden rounded-[2.25rem] bg-cream-200 lg:grid-cols-2">
+            <div className="relative aspect-[3/2] lg:aspect-auto lg:h-full lg:min-h-[420px]">
+              <Image
+                src="/images/cafe/buffet-afternoon-tea.jpg"
+                alt="A Little Nook afternoon tea box with sandwiches, scones, cakes and strawberries"
+                fill
+                sizes="(min-width: 1024px) 50vw, 100vw"
+                className="object-cover"
+              />
+            </div>
+            <div className="p-8 sm:p-12 lg:pl-2">
+              <p className="kicker text-forest-700">From the Inglenook family</p>
+              <h2 className="mt-4 text-4xl sm:text-5xl">
+                The Little Nook <span className="flourish text-forest-700">Buffets.</span>
               </h2>
-              <p className="text-stone-600 mb-4">
-                Start your day with one of our famous all-day breakfasts — choose from
-                Early Bird, Standard or go all out with the Mega. We also do a veggie
-                option and our omelettes are not to be missed.
+              <p className="mt-5 max-w-md text-lg text-ink-soft">
+                Birthdays, christenings, funerals, work dos or just a get-together. Sharon and the team put together
+                fresh, homemade platters and boxes and deliver them to your door.
               </p>
-              <p className="text-stone-600 mb-6">
-                For lunch, tuck into a loaded jacket potato, a freshly made sandwich
-                or one of our daily specials. And don&apos;t leave without trying a slice
-                of our homemade cake.
-              </p>
-              <Link
-                href="/menus"
-                className="inline-flex items-center px-6 py-3 bg-[#7A1B1B] text-white font-medium hover:bg-[#5C1414] transition-colors"
-              >
-                View Our Menus
+              <Link href="/buffets" className="btn-primary mt-8">
+                Plan a buffet <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
           </div>
         </div>
       </section>
 
-
-      {/* Explore the Area Section */}
-      <section className="py-16 lg:py-24 bg-stone-100">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl lg:text-4xl font-serif text-stone-900 mb-4">
-              Explore the Area
-            </h2>
-            <p className="text-stone-600 max-w-2xl mx-auto text-lg">
-              {venue.name} is right in the heart of {venue.address.town}, perfectly placed for exploring
-              the stunning mid-Wales countryside, historic castles and beautiful lakes.
-            </p>
-          </div>
-          <div className="grid md:grid-cols-2 gap-8">
-            {/* Attraction 1 - Powis Castle */}
-            <div className="relative overflow-hidden group">
-              <div className="aspect-[4/3] relative">
-                <Image
-                  src="/images/attraction-1.jpg"
-                  alt="Powis Castle with deer in foreground"
-                  fill
-                  className="object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-stone-900/80 via-stone-900/20 to-transparent" />
-              </div>
-              <div className="absolute bottom-0 left-0 right-0 p-6 text-white">
-                <h3 className="text-2xl font-serif mb-2">Powis Castle</h3>
-                <p className="text-white/80 text-sm">
-                  A medieval castle with stunning gardens, world-famous collections
-                  and breathtaking views across the Welsh countryside.
-                </p>
-              </div>
+      {/* ------------------------------------------------------------ Visit */}
+      <section className="bg-cream-50 pb-24">
+        <div className="container-x grid gap-6 lg:grid-cols-12">
+          <div className="rounded-[2.25rem] bg-forest-800 p-8 text-cream-50 sm:p-10 lg:col-span-5">
+            <p className="kicker text-yolk-400">Come and see us</p>
+            <h2 className="mt-4 text-4xl sm:text-5xl">Opening hours</h2>
+            <div className="mt-4">
+              <OpenStatus hours={hours} tone="dark" />
             </div>
-
-            {/* Attraction 2 - Lake Vyrnwy */}
-            <div className="relative overflow-hidden group">
-              <div className="aspect-[4/3] relative">
-                <Image
-                  src="/images/attraction-2.jpg"
-                  alt="Lake Vyrnwy surrounded by trees"
-                  fill
-                  className="object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-stone-900/80 via-stone-900/20 to-transparent" />
-              </div>
-              <div className="absolute bottom-0 left-0 right-0 p-6 text-white">
-                <h3 className="text-2xl font-serif mb-2">Lake Vyrnwy</h3>
-                <p className="text-white/80 text-sm">
-                  A beautiful reservoir set in the Berwyn Mountains, perfect for walking,
-                  cycling, bird watching and water sports.
+            <div className="mt-6">
+              <HoursList hours={hours} tone="dark" />
+            </div>
+          </div>
+          <div className="flex flex-col gap-6 lg:col-span-7">
+            <MapEmbed className="min-h-[320px] flex-1" />
+            <div className="flex flex-col justify-between gap-5 rounded-[2.25rem] bg-cream-200 p-7 sm:flex-row sm:items-center">
+              <address className="not-italic">
+                <p className="text-xl font-bold">
+                  {venue.name} Café
                 </p>
+                <p className="text-ink-soft">
+                  {fullStreet(venue.address.line1)}, {venue.address.town} {venue.address.postcode}
+                </p>
+              </address>
+              <div className="flex flex-wrap gap-3">
+                <a href={DIRECTIONS_URL} target="_blank" rel="noopener noreferrer" className="btn-primary">
+                  <Pin className="h-4 w-4" /> Directions
+                </a>
+                <a href={tel} className="btn-ghost text-forest-800">
+                  <Phone className="h-4 w-4" /> Call
+                </a>
               </div>
             </div>
           </div>
         </div>
       </section>
+    </>
+  )
+}
 
-      {/* Contact Bar */}
-      <section className="py-12 bg-stone-800 text-white">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row justify-between items-center gap-6">
-            <div className="text-center md:text-left">
-              <p className="text-lg font-serif mb-1">Ready to visit?</p>
-              <p className="text-stone-400">Call us on <a href="tel:01686640600" className="text-white hover:text-amber-400">01686 640 600</a></p>
-            </div>
-            <div className="flex flex-wrap gap-4">
-              <Link
-                href="/menus"
-                className="px-6 py-3 border border-white text-white font-medium hover:bg-white hover:text-stone-900 transition-colors"
-              >
-                View Menus
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-    </div>
+function BentoTile({
+  image,
+  alt,
+  title,
+  text,
+  className = '',
+  position = 'center',
+  icon,
+  big = false,
+}: {
+  image: string
+  alt: string
+  title: string
+  text: string
+  className?: string
+  position?: string
+  icon?: React.ReactNode
+  big?: boolean
+}) {
+  return (
+    <article className={`group card relative isolate flex min-h-[260px] items-end ${className}`}>
+      <Image
+        src={image}
+        alt={alt}
+        fill
+        sizes={big ? '(min-width: 1024px) 58vw, 100vw' : '(min-width: 1024px) 40vw, (min-width: 640px) 50vw, 100vw'}
+        className="-z-10 object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+        style={{ objectPosition: position }}
+      />
+      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-forest-950/85 via-forest-950/25 to-transparent" />
+      <div className="p-6 text-cream-50 sm:p-7">
+        {icon && <span className="mb-3 inline-grid h-10 w-10 place-items-center rounded-full bg-yolk-500 text-ink">{icon}</span>}
+        <h3 className={big ? 'text-4xl sm:text-5xl' : 'text-2xl sm:text-3xl'}>{title}</h3>
+        <p className={`mt-2 max-w-md text-cream-100/85 ${big ? 'text-lg' : ''}`}>{text}</p>
+      </div>
+    </article>
   )
 }

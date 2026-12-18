@@ -1,16 +1,145 @@
 @import "tailwindcss";
 
-@theme inline {
-  --font-sans: var(--font-source-sans);
-  --font-serif: var(--font-playfair);
+/*
+ * The Inglenook design system
+ * ---------------------------------------------------------------------------
+ * Colours are taken from the café itself: the bottle-green wall and leaf-print
+ * tablecloths, the black shopfront, warm oak tables, the egg-yolk of a proper
+ * fry-up and the jewel tones of the stained-glass panel.
+ */
+@theme {
+  --color-forest-950: #0d1f16;
+  --color-forest-900: #14301f;
+  --color-forest-800: #1e4a35;
+  --color-forest-700: #285f45;
+  --color-forest-600: #357a59;
+  --color-forest-200: #c9dccf;
+  --color-forest-100: #e3eee6;
+
+  --color-cream-50: #fcf9f3;
+  --color-cream-100: #f7f1e5;
+  --color-cream-200: #efe5d2;
+  --color-cream-300: #e2d3b7;
+
+  --color-ink: #16201b;
+  --color-ink-soft: #46524b;
+  --color-ink-muted: #6b756f;
+
+  --color-yolk-300: #f8cd84;
+  --color-yolk-400: #f5b955;
+  --color-yolk-500: #f2a93b;
+  --color-yolk-600: #d98b1c;
+
+  --color-berry-500: #b8343f;
+  --color-berry-600: #962a33;
+  --color-glass-500: #2f6f8f;
+
+  --font-sans: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-instrument), Georgia, serif;
+
+  --radius-card: 1.75rem;
+
+  --animate-marquee: marquee 40s linear infinite;
+  --animate-rise: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
 }
 
-body {
-  font-family: var(--font-sans), system-ui, sans-serif;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-cream-50 text-ink font-sans antialiased;
+    font-optical-sizing: auto;
+  }
+  h1, h2, h3, h4 {
+    @apply font-sans text-balance;
+    font-weight: 750;
+    letter-spacing: -0.025em;
+    line-height: 1.02;
+  }
+  p { @apply text-pretty; }
+  ::selection { @apply bg-yolk-400 text-ink; }
+  :focus-visible {
+    outline: 3px solid var(--color-yolk-500);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
 }
 
-/* Headings use serif font */
-h1, h2, h3, h4, h5, h6,
-.font-serif {
-  font-family: var(--font-serif), Georgia, serif;
+@layer components {
+  .container-x { @apply mx-auto w-full max-w-7xl px-5 sm:px-8; }
+
+  /* Small uppercase label that sits above headings */
+  .kicker {
+    @apply inline-flex items-center gap-2 text-[0.78rem] font-semibold uppercase tracking-[0.18em];
+  }
+  .kicker::before {
+    content: "";
+    @apply inline-block h-[2px] w-6 rounded-full bg-current opacity-70;
+  }
+
+  /* The italic serif flourish used for one or two words inside headings */
+  .flourish {
+    @apply font-serif font-normal italic tracking-normal;
+  }
+
+  .btn-primary, .btn-yolk, .btn-ghost, .btn-ghost-light {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 text-[0.95rem] font-semibold transition-all duration-200 active:scale-[0.97];
+  }
+  .btn-primary { @apply bg-forest-800 text-cream-50 hover:bg-forest-700 shadow-[0_8px_24px_-10px_rgba(20,48,31,0.6)]; }
+  .btn-yolk { @apply bg-yolk-500 text-ink hover:bg-yolk-400; }
+  .btn-ghost { @apply border-2 border-current hover:bg-ink/5; }
+  .btn-ghost-light { @apply border-2 border-cream-50/70 text-cream-50 hover:bg-cream-50 hover:text-forest-900; }
+
+  .card { @apply rounded-[var(--radius-card)] overflow-hidden; }
+
+  /* Subtle paper grain so flat colour doesn't feel like a template */
+  .grain { position: relative; isolation: isolate; }
+  .grain::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.35;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.3 0 0 0 0 0.2 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* Horizontal scroller for review cards */
+  .snap-row {
+    @apply flex snap-x snap-mandatory gap-5 overflow-x-auto pb-6 pt-2;
+    scrollbar-width: none;
+  }
+  .snap-row::-webkit-scrollbar { display: none; }
+  .snap-row > * { @apply snap-start; }
+
+  /* Lines the first card up with .container-x, then runs to the screen edge */
+  .review-row {
+    --edge: max(1.25rem, calc((100vw - 80rem) / 2 + 1.25rem));
+    padding-inline: var(--edge);
+    scroll-padding-inline: var(--edge);
+  }
+  @media (min-width: 40rem) {
+    .review-row { --edge: max(2rem, calc((100vw - 80rem) / 2 + 2rem)); }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

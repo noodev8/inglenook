@@ -1,0 +1,121 @@
+// Builds the Inglenook badge logo as pure SVG paths (no font dependency).
+//
+// Only needed if the logo itself changes. To run it:
+//   1. In this folder: npm i --no-save opentype.js@1
+//   2. Put these fonts next to this script (Google Fonts, SIL Open Font License):
+//        Bricolage-ExtraBold.ttf  - Bricolage Grotesque static instance at
+//          wght=800 wdth=100 opsz=24, e.g. made with
+//          python -m fontTools.varLib.instancer BricolageGrotesque[opsz,wdth,wght].ttf wght=800 wdth=100 opsz=24
+//        InstrumentSerif-Italic.ttf
+//   3. node build-logo.mjs ../../public/brand ../../src/components/brand/badge-paths.ts
+//      (then copy public/brand/icon.svg to src/app/icon.svg for the favicon)
+import fs from 'fs'
+import path from 'path'
+import { fileURLToPath } from 'url'
+import opentype from 'opentype.js'
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
+
+const outDir = process.argv[2]
+const tsOut = process.argv[3]
+const sans = opentype.loadSync(path.join(__dirname, 'Bricolage-ExtraBold.ttf'))
+const serif = opentype.loadSync(path.join(__dirname, 'InstrumentSerif-Italic.ttf'))
+
+const C = 256
+const r2 = (n) => Math.round(n * 100) / 100
+
+// Glyph path for one character, horizontally centred on x=0, baseline y=0.
+function glyph(font, ch, size) {
+  const adv = font.getAdvanceWidth(ch, size)
+  const p = font.getPath(ch, -adv / 2, 0, size)
+  return { d: p.toPathData(2), adv }
+}
+
+// Text set on an arc. top=true: reads clockwise over the top, letters point
+// outward. top=false: reads left-to-right under the bottom, letters point in.
+function arcText(font, text, size, radius, tracking, top) {
+  const capH = (font.tables.os2.sCapHeight / font.unitsPerEm) * size
+  const mid = top ? radius + capH / 2 : radius - capH / 2
+  const chars = [...text]
+  const advs = chars.map((ch) => font.getAdvanceWidth(ch, size) + tracking)
+  const total = advs.reduce((a, b) => a + b, 0) - tracking
+  const span = (total / mid) * (180 / Math.PI)
+  let cursor = 0
+  return chars
+    .map((ch, i) => {
+      const centre = cursor + (advs[i] - tracking) / 2
+      cursor += advs[i]
+      if (ch === ' ') return ''
+      const a = (centre / mid) * (180 / Math.PI) - span / 2
+      const { d } = glyph(font, ch, size)
+      const t = top
+        ? `translate(${C} ${C}) rotate(${r2(a)}) translate(0 ${-radius})`
+        : `translate(${C} ${C}) rotate(${r2(-a)}) translate(0 ${radius})`
+      return `<path transform="${t}" d="${d}"/>`
+    })
+    .join('')
+}
+
+function centredText(font, text, size, baselineY) {
+  const w = font.getAdvanceWidth(text, size)
+  return font.getPath(text, C - w / 2, baselineY, size).toPathData(2)
+}
+
+// --- Artwork -----------------------------------------------------------------
+const cup = [
+  // steam
+  'M234 176c-9-9 9-15 0-26s7-15 0-24',
+  'M256 170c-10-10 10-17 0-29s8-17 0-27',
+  'M278 176c-9-9 9-15 0-26s7-15 0-24',
+  // cup rim + body
+  'M198 206c0-6 26-10 58-10s58 4 58 10-26 10-58 10-58-4-58-10z',
+  'M198 206c0 38 22 62 58 62s58-24 58-62',
+  // handle
+  'M311 220c30-6 38 30 0 34',
+  // saucer
+  'M172 270c24 16 144 16 168 0',
+  'M214 286h84',
+].join(' ')
+
+const ringTop = arcText(sans, 'THE INGLENOOK', 40, 194, 3.2, true)
+const ringBottom = arcText(sans, 'WELSHPOOL', 34, 222, 5, false)
+const cafe = centredText(serif, 'Café', 94, 376)
+
+function badge({ disc, ink, accent }) {
+  const discEl = disc ? `<circle cx="256" cy="256" r="252" fill="${disc}"/>` : ''
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="The Inglenook Café, Welshpool">
+${discEl}<g fill="none" stroke="${ink}" stroke-width="2.5"><circle cx="256" cy="256" r="238"/><circle cx="256" cy="256" r="182"/></g>
+<g fill="${ink}">${ringTop}${ringBottom}<circle cx="47" cy="256" r="5"/><circle cx="465" cy="256" r="5"/></g>
+<path d="${cup}" fill="none" stroke="${ink}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="${cafe}" fill="${accent}"/>
+</svg>
+`
+}
+
+const GREEN = '#1E4A35'
+const CREAM = '#F7F1E5'
+const YOLK = '#F2A93B'
+const INK = '#14201A'
+
+fs.mkdirSync(outDir, { recursive: true })
+fs.writeFileSync(path.join(outDir, 'inglenook-badge.svg'), badge({ disc: GREEN, ink: CREAM, accent: YOLK }))
+fs.writeFileSync(path.join(outDir, 'inglenook-badge-cream.svg'), badge({ disc: CREAM, ink: GREEN, accent: GREEN }))
+fs.writeFileSync(path.join(outDir, 'inglenook-badge-ink.svg'), badge({ disc: null, ink: INK, accent: INK }))
+
+// Favicon: the cup alone on the green disc, scaled up to fill the space.
+const icon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<circle cx="256" cy="256" r="256" fill="${GREEN}"/>
+<g transform="translate(256 262) scale(1.55) translate(-256 -214)"><path d="${cup}" fill="none" stroke="${CREAM}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></g>
+</svg>
+`
+fs.writeFileSync(path.join(outDir, 'icon.svg'), icon)
+
+// TypeScript module so the site can render the badge inline in any colour.
+const ts = `// Generated by the logo build script (Bricolage Grotesque + Instrument Serif,
+// both SIL Open Font License), converted to outlines. Do not edit by hand.
+export const badgeRingText = ${JSON.stringify(ringTop + ringBottom)}
+export const badgeCup = ${JSON.stringify(cup)}
+export const badgeCafe = ${JSON.stringify(cafe)}
+`
+fs.writeFileSync(tsOut, ts)
+console.log('ok')
