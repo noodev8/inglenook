@@ -1,6 +1,9 @@
+# Repo-wide ignores. Patterns are unanchored so they apply in every
+# sub-project (inglenook-web/, docs/, and any future app folders).
+
 # dependencies
-/node_modules
-/.pnp
+node_modules/
+.pnp
 .pnp.*
 .yarn/*
 !.yarn/patches
@@ -9,21 +12,25 @@
 !.yarn/versions
 
 # testing
-/coverage
+coverage/
 
 # next.js
-/.next/
-/out/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
 
-# production
-/build
+# vercel
+.vercel
 
-# misc
-.DS_Store
-Thumbs.db
-*.pem
-*.swp
-*.tmp
+# build output
+build/
+dist/
+
+# env files (keep secrets out of git)
+.env
+.env.*
+!.env.example
 
 # debug
 *.log
@@ -32,19 +39,12 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (keep secrets out of git)
-.env
-.env.*
-!.env.example
-
-# vercel
-.vercel
-
-# typescript
-*.tsbuildinfo
-next-env.d.ts
-
-# editors / tools
+# OS / editors / tools
+.DS_Store
+Thumbs.db
+*.pem
+*.swp
+*.tmp
 .vscode/
 .idea/
 .claude/
