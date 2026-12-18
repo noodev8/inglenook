@@ -23,11 +23,20 @@ const instrument = Instrument_Serif({
 const SITE_DESCRIPTION =
   'Family-friendly café on Union Street, Welshpool. All-day breakfasts, ciabattas, jacket potatoes, homemade cakes and great coffee at honest prices. Dogs and bikers welcome.'
 
+// The site's public address, used for absolute links in social previews.
+// On Vercel this comes from the production domain automatically; SITE_URL
+// overrides it when hosting somewhere else.
+function siteUrl() {
+  if (process.env.SITE_URL) return process.env.SITE_URL
+  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+  return 'http://localhost:3000'
+}
+
 export async function generateMetadata(): Promise<Metadata> {
   const venue = await getVenueInfo()
   const name = `${venue.name} Café`
   return {
-    metadataBase: new URL(process.env.SITE_URL || 'http://localhost:3000'),
+    metadataBase: new URL(siteUrl()),
     title: { default: `${name} | Breakfast, coffee & cake in Welshpool`, template: `%s | ${name}, Welshpool` },
     description: SITE_DESCRIPTION,
     openGraph: {
