@@ -17,7 +17,19 @@ export function HoursList({ hours, tone = 'light' }: HoursListProps) {
   const rule = tone === 'light' ? 'border-ink/10' : 'border-cream-50/15'
   const highlight = tone === 'light' ? 'bg-yolk-400/30' : 'bg-cream-50/10'
 
+  const notice = hours.specialNotice?.trim()
+
   return (
+    <div>
+      {notice && (
+        <p
+          className={`mb-4 rounded-xl border px-4 py-3 text-[0.95rem] font-semibold ${
+            tone === 'light' ? 'border-yolk-400 bg-yolk-400/20' : 'border-yolk-400/60 bg-yolk-400/15'
+          }`}
+        >
+          {notice}
+        </p>
+      )}
     <dl className="text-[0.98rem]">
       {orderedDays(hours).map((d) => {
         const isToday = d.day === today
@@ -37,5 +49,6 @@ export function HoursList({ hours, tone = 'light' }: HoursListProps) {
         )
       })}
     </dl>
+    </div>
   )
 }
