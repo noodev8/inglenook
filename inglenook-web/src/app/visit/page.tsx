@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import { getOpeningHours, getVenueInfo } from '@/lib/services/venue'
 import { reviewsTagged } from '@/lib/data/reviews'
+import { groupedHours } from '@/lib/hours'
 import { PageHero } from '@/components/ui/PageHero'
 import { OpenStatus } from '@/components/ui/OpenStatus'
 import { HoursList } from '@/components/ui/HoursList'
@@ -34,10 +35,20 @@ export default async function VisitPage() {
           </>
         }
         intro={
-          <p>
-            You&apos;ll find us on {street} in the middle of {address.town}, just away from the bustle of the High
-            Street, with seats inside and under cover outside.
-          </p>
+          <>
+            <dl className="mb-5 space-y-1 text-xl text-ink">
+              {groupedHours(hours).map((g) => (
+                <div key={g.days} className="flex gap-4">
+                  <dt className="w-28 font-semibold">{g.days}</dt>
+                  <dd>{g.times}</dd>
+                </div>
+              ))}
+            </dl>
+            <p>
+              You&apos;ll find us on {street} in the middle of {address.town}, just away from the bustle of the High
+              Street, with seats inside and under cover outside.
+            </p>
+          </>
         }
         image={{
           src: '/images/cafe/shopfront-night.jpg',
@@ -45,6 +56,9 @@ export default async function VisitPage() {
           position: '70% center',
         }}
       >
+        <a href={DIRECTIONS_URL} target="_blank" rel="noopener noreferrer" className="btn-primary">
+          <Pin className="h-4 w-4" /> Get directions
+        </a>
         <OpenStatus hours={hours} />
       </PageHero>
 

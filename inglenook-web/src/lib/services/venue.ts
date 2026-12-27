@@ -7,7 +7,7 @@
  * without a rebuild.
  */
 
-import type { VenueInfo, OpeningHours, Menu, MenuImage, GalleryResponse } from '@/types'
+import type { VenueInfo, OpeningHours, Menu, MenuImage, Special, GalleryResponse } from '@/types'
 import { fallbackVenueInfo, fallbackOpeningHours } from '@/lib/data/fallback'
 
 const API_URL = process.env.API_URL || 'http://localhost:3017'
@@ -61,6 +61,19 @@ export async function getMenus(): Promise<Menu[]> {
       sections: menu.sections || [],
     }))
     .filter((menu) => menu.isActive)
+    .sort((a, b) => a.sortOrder - b.sortOrder)
+}
+
+/** Current specials, in the order set in the admin. Empty when there are none. */
+export async function getSpecials(): Promise<Special[]> {
+  const data = await apiCall<{ specials: Special[] }>('/api/specials/get_specials', { venue_id: VENUE_ID })
+
+  return (data?.specials || [])
+    .filter((special) => special.isActive !== false)
+    .map((special) => ({
+      ...special,
+      images: [...(special.images || [])].sort((a, b) => a.sortOrder - b.sortOrder),
+    }))
     .sort((a, b) => a.sortOrder - b.sortOrder)
 }
 

@@ -27,7 +27,7 @@ export const fallbackVenueInfo: VenueInfo = {
 }
 
 const weekday = { isClosed: false, periods: [{ open: '08:30', close: '15:00' }] }
-const weekend = { isClosed: false, periods: [{ open: '09:00', close: '15:00' }] }
+const weekend = { isClosed: false, periods: [{ open: '08:00', close: '15:00' }] }
 
 export const fallbackOpeningHours: OpeningHours = {
   regular: [

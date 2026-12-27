@@ -153,6 +153,20 @@ export type DietaryTag =
   | 'spicy'
 
 // =============================================================================
+// SPECIALS
+// =============================================================================
+
+export interface Special {
+  id: string
+  title: string
+  description?: string          // Free text typed in the admin, line breaks included
+  availability?: string         // How long it runs, e.g. "Until the end of January"
+  isActive?: boolean
+  images: MenuImage[]           // Up to three photos
+  sortOrder: number
+}
+
+// =============================================================================
 // GALLERY
 // =============================================================================
 

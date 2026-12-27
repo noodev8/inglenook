@@ -1,7 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { getOpeningHours, getVenueInfo } from '@/lib/services/venue'
-import { isOpenSevenDays } from '@/lib/hours'
+import { getMenus, getOpeningHours, getVenueInfo } from '@/lib/services/venue'
+import { groupedHours, isOpenSevenDays } from '@/lib/hours'
 import { reviews } from '@/lib/data/reviews'
 import { OpenStatus } from '@/components/ui/OpenStatus'
 import { HoursList } from '@/components/ui/HoursList'
@@ -10,13 +10,15 @@ import { ReviewRow } from '@/components/ui/ReviewRow'
 import { LeafSprig, Marquee } from '@/components/ui/Decor'
 import { Sticker } from '@/components/ui/Sticker'
 import { DIRECTIONS_URL, MapEmbed } from '@/components/ui/MapEmbed'
-import { ArrowRight, Bag, Bike, Cup, Gift, Heart, Paw, Phone, Pin, Sun } from '@/components/ui/Icons'
+import { ArrowRight, Bag, Bike, Clock, Cup, Gift, Heart, Paw, Phone, Pin, Sun } from '@/components/ui/Icons'
 import { telHref, fullStreet } from '@/lib/format'
 
 export default async function HomePage() {
-  const [venue, hours] = await Promise.all([getVenueInfo(), getOpeningHours()])
+  const [venue, hours, menus] = await Promise.all([getVenueInfo(), getOpeningHours(), getMenus()])
   const tel = telHref(venue.contact.phone)
   const sevenDays = isOpenSevenDays(hours)
+  // Takeaway prices differ, so the takeaway tile goes straight to that menu when there is one.
+  const takeaway = menus.find((m) => /take[\s-]?(away|out)/i.test(m.name))
 
   return (
     <>
@@ -48,14 +50,44 @@ export default async function HomePage() {
                 <Pin className="h-4 w-4" /> Find us
               </Link>
             </div>
-            <div className="mt-10 motion-safe:animate-rise" style={{ animationDelay: '320ms' }}>
+            <ul
+              className="mt-8 space-y-2 font-medium motion-safe:animate-rise"
+              style={{ animationDelay: '280ms' }}
+            >
+              <li>
+                <Link href="/visit" className="inline-flex gap-2.5 hover:text-forest-700">
+                  <Clock className="mt-0.5 h-5 w-5 shrink-0 text-forest-700" />
+                  <span className="flex flex-wrap gap-x-4">
+                    {groupedHours(hours).map((g) => (
+                      <span key={g.days}>
+                        {g.days} <span className="text-ink-soft">{g.times}</span>
+                      </span>
+                    ))}
+                  </span>
+                </Link>
+              </li>
+              <li>
+                <a
+                  href={DIRECTIONS_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex gap-2.5 hover:text-forest-700"
+                >
+                  <Pin className="mt-0.5 h-5 w-5 shrink-0 text-forest-700" />
+                  <span>
+                    {fullStreet(venue.address.line1)}, {venue.address.town} {venue.address.postcode}
+                  </span>
+                </a>
+              </li>
+            </ul>
+            <div className="mt-8 motion-safe:animate-rise" style={{ animationDelay: '320ms' }}>
               <RatingsRow />
             </div>
           </div>
 
           {/* Photo collage */}
           <div className="relative mx-auto w-full max-w-xl lg:col-span-6 lg:max-w-none">
-            <div className="card relative ml-auto aspect-[4/5] w-[86%] -rotate-[1.5deg] shadow-[0_40px_80px_-40px_rgba(13,31,22,0.7)] sm:aspect-[5/5]">
+            <Link href="/menus" aria-label="See the menu" className="card relative ml-auto block aspect-[4/5] w-[86%] -rotate-[1.5deg] shadow-[0_40px_80px_-40px_rgba(13,31,22,0.7)] sm:aspect-[5/5]">
               <Image
                 src="/images/cafe/shopfront-day.jpg"
                 alt="The Inglenook Café shopfront on Union Street with its covered seating area in the sunshine"
@@ -64,8 +96,8 @@ export default async function HomePage() {
                 sizes="(min-width: 1024px) 45vw, 90vw"
                 className="object-cover object-[30%_center] contrast-[1.08] saturate-[1.12]"
               />
-            </div>
-            <div className="card absolute -bottom-8 left-0 aspect-[4/3] w-[52%] rotate-[3deg] border-[6px] border-cream-50 shadow-2xl">
+            </Link>
+            <Link href="/menus" aria-label="See the menu" className="card absolute -bottom-8 left-0 aspect-[4/3] w-[52%] rotate-[3deg] border-[6px] border-cream-50 shadow-2xl">
               <Image
                 src="/images/cafe/breakfast-menu.jpg"
                 alt="A cooked breakfast with beans, egg, sausages and a hash brown next to the Inglenook menu"
@@ -73,7 +105,7 @@ export default async function HomePage() {
                 sizes="(min-width: 1024px) 24vw, 50vw"
                 className="object-cover"
               />
-            </div>
+            </Link>
             <Sticker
               text="Dogs welcome ✦ Bikers welcome ✦ "
               className="absolute -top-6 left-[6%] h-32 w-32 sm:h-36 sm:w-36"
@@ -91,7 +123,7 @@ export default async function HomePage() {
           'Homemade cakes',
           'Ciabattas',
           'Jacket potatoes',
-          'Weekly specials',
+          'Specials',
           'Takeaway',
           'Dogs welcome',
           'Bikers welcome',
@@ -116,6 +148,7 @@ export default async function HomePage() {
 
           <div className="mt-12 grid auto-rows-[minmax(220px,auto)] gap-4 sm:grid-cols-2 lg:grid-cols-12 lg:gap-5">
             <BentoTile
+              href="/menus"
               className="sm:col-span-2 lg:col-span-7 lg:row-span-2"
               image="/images/cafe/breakfast.jpg"
               alt="A full breakfast with bacon, sausages, egg, hash browns, beans, mushrooms and toast"
@@ -125,6 +158,7 @@ export default async function HomePage() {
               big
             />
             <BentoTile
+              href="/menus"
               className="lg:col-span-5"
               image="/images/cafe/coffee.jpg"
               alt="A frothy coffee in a stoneware cup on a leaf-print tablecloth"
@@ -132,14 +166,16 @@ export default async function HomePage() {
               text="Proper coffee, teas, milkshakes and homemade bakes."
             />
             <BentoTile
+              href="/specials"
               className="lg:col-span-5"
               image="/images/cafe/christmas-turkey-cob.jpg"
               alt="Festive turkey cobs with roast potatoes, cranberry sauce and gravy"
               position="center 40%"
-              title="Weekly specials"
-              text="Home-cooked dinners on the board every week, like our festive turkey cob."
+              title="Specials"
+              text="Home-cooked dinners on the board, like our festive turkey cob."
             />
             <BentoTile
+              href={takeaway ? `/menus#${takeaway.slug}` : '/menus'}
               className="lg:col-span-4"
               image="/images/cafe/iced-drinks.jpg"
               alt="An iced matcha and a caramel iced coffee on an outdoor table in front of the café"
@@ -390,7 +426,9 @@ export default async function HomePage() {
   )
 }
 
+/** Photo tile. With an href the whole tile is a link and shows an arrow; without one it's just a picture. */
 function BentoTile({
+  href,
   image,
   alt,
   title,
@@ -400,6 +438,7 @@ function BentoTile({
   icon,
   big = false,
 }: {
+  href?: string
   image: string
   alt: string
   title: string
@@ -409,8 +448,9 @@ function BentoTile({
   icon?: React.ReactNode
   big?: boolean
 }) {
-  return (
-    <article className={`group card relative isolate flex min-h-[260px] items-end ${className}`}>
+  const frame = `card relative isolate flex min-h-[260px] items-end ${className}`
+  const content = (
+    <>
       <Image
         src={image}
         alt={alt}
@@ -425,6 +465,16 @@ function BentoTile({
         <h3 className={big ? 'text-4xl sm:text-5xl' : 'text-2xl sm:text-3xl'}>{title}</h3>
         <p className={`mt-2 max-w-md text-cream-100/85 ${big ? 'text-lg' : ''}`}>{text}</p>
       </div>
-    </article>
+    </>
+  )
+
+  if (!href) return <article className={frame}>{content}</article>
+  return (
+    <Link href={href} className={`group ${frame}`}>
+      {content}
+      <span className="absolute right-5 top-5 grid h-11 w-11 place-items-center rounded-full bg-cream-50 text-ink transition-transform duration-300 group-hover:-rotate-45">
+        <ArrowRight className="h-5 w-5" />
+      </span>
+    </Link>
   )
 }

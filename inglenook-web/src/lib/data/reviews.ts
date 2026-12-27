@@ -127,13 +127,6 @@ export const reviews: Review[] = [
     when: 'Apr 2026',
     tags: ['value'],
   },
-  {
-    quote: 'Friendly staff. Coped with dairy allergy no problem. Two good breakfasts. Coffee excellent. Tea too.',
-    name: 'Keith C.',
-    source: 'Tripadvisor',
-    when: 'Sept 2026',
-    tags: ['food', 'staff'],
-  },
 ]
 
 export const reviewsTagged = (tag: NonNullable<Review['tags']>[number]) =>

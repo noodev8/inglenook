@@ -101,8 +101,7 @@ export default function BuffetsPage() {
             </div>
             <p className="text-lg text-ink-soft">
               Everything is freshly prepared and beautifully presented, ready to be delivered straight to your door.
-              Choose from a range of platters and boxes to suit your event, and just let us know about any vegetarian,
-              vegan or allergy needs.
+              Choose from a range of platters and boxes to suit your event.
             </p>
           </div>
 

@@ -1,10 +1,8 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
+import Link from 'next/link'
 import { getMenus, getVenueInfo } from '@/lib/services/venue'
-import { reviewsTagged } from '@/lib/data/reviews'
-import { PageHero } from '@/components/ui/PageHero'
-import { ReviewCard } from '@/components/ui/Reviews'
-import { ArrowRight, Facebook, Leaf, Phone } from '@/components/ui/Icons'
+import { ArrowRight, Phone } from '@/components/ui/Icons'
 import { MenuSelection } from './MenuSelection'
 import { telHref } from '@/lib/format'
 
@@ -35,41 +33,32 @@ const ON_THE_MENU = [
 export default async function MenusPage() {
   const [menus, venue] = await Promise.all([getMenus(), getVenueInfo()])
   const tel = telHref(venue.contact.phone)
-  const veggie = reviewsTagged('veggie')[0]
 
   return (
     <>
-      <PageHero
-        kicker="The menu"
-        title={
-          <>
-            Good food, <span className="flourish text-forest-700">honest prices.</span>
-          </>
-        }
-        intro={
-          <p>
-            Everything is cooked fresh to order. Breakfasts, including veggie and Slimming World options, are served all
-            day, so there&apos;s never a wrong time for a fry-up.
-          </p>
-        }
-        image={{
-          src: '/images/cafe/breakfast-menu.jpg',
-          alt: 'A full breakfast on a wooden table next to a printed Inglenook menu',
-        }}
-      >
-        <a href="#menu" className="btn-primary">
-          Read the menu <ArrowRight className="h-4 w-4 rotate-90" />
-        </a>
-        <a href={tel} className="btn-ghost text-forest-800">
-          <Phone className="h-4 w-4" /> Order a takeaway
-        </a>
-      </PageHero>
+      {/* The menus come first: title, then straight into the pages from Venue Manager */}
+      <section className="bg-cream-50 pb-16 pt-8 sm:pb-24 sm:pt-12">
+        <div className="container-x">
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+            <h1 className="text-3xl sm:text-4xl">
+              Our <span className="flourish text-forest-700">menu{menus.length > 1 && 's'}</span>
+            </h1>
+            <a href={tel} className="inline-flex items-center gap-2 font-semibold text-forest-800 underline-offset-4 hover:underline">
+              <Phone className="h-4 w-4" /> Order a takeaway: {venue.contact.phone}
+            </a>
+          </div>
+          <MenuSelection menus={menus} />
+        </div>
+      </section>
 
       {/* At a glance */}
-      <section className="border-y border-ink/10 bg-cream-50 py-12">
+      <section className="border-t border-ink/10 bg-cream-100 py-14 sm:py-16">
         <div className="container-x">
-          <h2 className="sr-only">On the menu</h2>
-          <ul className="grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-5">
+          <h2 className="text-3xl sm:text-4xl">At a glance</h2>
+          <p className="mt-3 max-w-2xl text-lg text-ink-soft">
+            Everything is cooked fresh to order, and breakfasts are served all day.
+          </p>
+          <ul className="mt-8 grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-5">
             {ON_THE_MENU.map((item) => (
               <li key={item.name}>
                 <p className="text-lg font-bold">{item.name}</p>
@@ -77,13 +66,6 @@ export default async function MenusPage() {
               </li>
             ))}
           </ul>
-        </div>
-      </section>
-
-      {/* Menu pages from Venue Manager */}
-      <section id="menu" className="scroll-mt-24 bg-cream-50 py-16 sm:py-24">
-        <div className="container-x">
-          <MenuSelection menus={menus} />
         </div>
       </section>
 
@@ -96,20 +78,12 @@ export default async function MenusPage() {
               Something a little <span className="flourish text-yolk-400">different.</span>
             </h2>
             <p className="mt-6 max-w-lg text-lg leading-relaxed text-cream-100/85">
-              Alongside the menu there are home-cooked specials every week, like this winter&apos;s turkey cob with
-              cranberry and gravy, or pigs in blankets on a toasted flatbread. Keep an eye on our Facebook page for
-              what&apos;s on today.
+              Alongside the menu there are home-cooked specials, like this winter&apos;s turkey cob with
+              cranberry and gravy, or pigs in blankets on a toasted flatbread.
             </p>
-            {venue.social.facebook && (
-              <a
-                href={venue.social.facebook}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-yolk mt-8"
-              >
-                <Facebook className="h-4 w-4" /> Today&apos;s specials on Facebook
-              </a>
-            )}
+            <Link href="/specials" className="btn-yolk mt-8">
+              See the specials <ArrowRight className="h-4 w-4" />
+            </Link>
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="card relative aspect-[3/4] -rotate-2">
@@ -134,30 +108,6 @@ export default async function MenusPage() {
         </div>
       </section>
 
-      {/* Dietary */}
-      <section className="bg-cream-100 py-20">
-        <div className="container-x grid items-start gap-10 lg:grid-cols-2">
-          <div>
-            <span className="inline-grid h-12 w-12 place-items-center rounded-full bg-forest-800 text-cream-50">
-              <Leaf className="h-6 w-6" />
-            </span>
-            <h2 className="mt-5 text-4xl sm:text-5xl">Allergies &amp; dietary needs</h2>
-            <p className="mt-5 max-w-lg text-lg text-ink-soft">
-              We&apos;re happy to help with gluten-free, dairy-free, vegetarian and vegan requests. Vegetarian dishes are
-              clearly marked on the menu. If you have an allergy, please tell us when you order so we can look after
-              you properly.
-            </p>
-            <ul className="mt-6 flex flex-wrap gap-2">
-              {['Vegetarian', 'Vegan', 'Gluten free', 'Dairy free', 'Slimming World'].map((d) => (
-                <li key={d} className="rounded-full bg-cream-50 px-4 py-2 text-sm font-semibold ring-1 ring-ink/10">
-                  {d}
-                </li>
-              ))}
-            </ul>
-          </div>
-          {veggie && <ReviewCard review={veggie} />}
-        </div>
-      </section>
     </>
   )
 }

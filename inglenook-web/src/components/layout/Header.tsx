@@ -57,7 +57,7 @@ export function Header({ phone }: HeaderProps) {
       <div className="container-x flex h-[72px] items-center justify-between gap-6">
         <Link href="/" className="flex items-center gap-3" aria-label="The Inglenook Café, home">
           <Badge className="h-12 w-12 shrink-0 transition-transform duration-500 hover:rotate-[-12deg]" />
-          <span className="flex flex-col leading-none">
+          <span className="flex flex-col whitespace-nowrap leading-none">
             <span className="text-[1.3rem] font-extrabold tracking-tight">The Inglenook</span>
             <span className="mt-1 text-[0.7rem] font-semibold uppercase tracking-[0.22em] text-forest-700">
               Café · Welshpool
@@ -72,7 +72,7 @@ export function Header({ phone }: HeaderProps) {
                 <Link
                   href={item.href}
                   aria-current={isActive(item.href) ? 'page' : undefined}
-                  className={`relative rounded-full px-4 py-2 text-[0.95rem] font-medium transition-colors ${
+                  className={`relative whitespace-nowrap rounded-full px-3 py-2 text-[0.95rem] xl:px-4 font-medium transition-colors ${
                     isActive(item.href) ? 'bg-forest-800 text-cream-50' : 'text-ink hover:bg-ink/5'
                   }`}
                 >
@@ -84,7 +84,7 @@ export function Header({ phone }: HeaderProps) {
         </nav>
 
         <div className="flex items-center gap-2">
-          <a href={tel} className="btn-yolk hidden !py-2.5 sm:inline-flex">
+          <a href={tel} className="btn-yolk hidden whitespace-nowrap !py-2.5 sm:inline-flex lg:hidden xl:inline-flex">
             <Phone className="h-4 w-4" />
             {phone}
           </a>
