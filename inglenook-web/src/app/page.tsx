@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import { getMenus, getOpeningHours, getVenueInfo } from '@/lib/services/venue'
@@ -12,6 +13,10 @@ import { Sticker } from '@/components/ui/Sticker'
 import { DIRECTIONS_URL, MapEmbed } from '@/components/ui/MapEmbed'
 import { ArrowRight, Bag, Bike, Clock, Cup, Gift, Heart, Paw, Phone, Pin, Sun } from '@/components/ui/Icons'
 import { telHref, fullStreet } from '@/lib/format'
+
+// Set here because Vercel calls this page /index when it refreshes it, which the
+// layout's './' would pass on to Google as the main address.
+export const metadata: Metadata = { alternates: { canonical: '/' } }
 
 export default async function HomePage() {
   const [venue, hours, menus] = await Promise.all([getVenueInfo(), getOpeningHours(), getMenus()])
