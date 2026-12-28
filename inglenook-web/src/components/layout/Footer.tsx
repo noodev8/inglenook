@@ -104,6 +104,7 @@ export function Footer({ venue, hours }: FooterProps) {
           <p>
             © {year} {venue.name} Café, {address.town}
           </p>
+          <p>We count visits to this website. No cookies, and nothing about you.</p>
           <p>
             <Link href="/credits" className="hover:text-cream-50">
               Photo credits
