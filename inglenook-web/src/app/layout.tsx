@@ -31,6 +31,8 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: new URL(SITE_URL),
     // Each page names its own address as the main one
     alternates: { canonical: './' },
+    // Proves to Google Search Console that the site is ours. Keep it: Google rechecks.
+    verification: { google: '0rH52FpP5YtYBw2e6rLhC_pYH03Sfmj3wums7zaF_EQ' },
     title: { default: `${name} | Breakfast, coffee & cake in Welshpool`, template: `%s | ${name}, Welshpool` },
     description: SITE_DESCRIPTION,
     openGraph: {
