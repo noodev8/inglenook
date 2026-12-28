@@ -19,7 +19,7 @@ export const fallbackVenueInfo: VenueInfo = {
   },
   contact: {
     phone: '01938 556146',
-    email: '',
+    email: 'inglenookcafe18@gmail.com',
   },
   social: {
     facebook: 'https://www.facebook.com/profile.php?id=100057378402485',
