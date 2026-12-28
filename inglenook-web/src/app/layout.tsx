@@ -4,6 +4,7 @@ import './globals.css'
 import { Header, Footer } from '@/components/layout'
 import { getVenueInfo, getOpeningHours } from '@/lib/services/venue'
 import { orderedDays } from '@/lib/hours'
+import { siteUrl } from '@/lib/site'
 
 const bricolage = Bricolage_Grotesque({
   variable: '--font-bricolage',
@@ -23,20 +24,13 @@ const instrument = Instrument_Serif({
 const SITE_DESCRIPTION =
   'Family-friendly café on Union Street, Welshpool. All-day breakfasts, ciabattas, jacket potatoes, homemade cakes and great coffee at honest prices. Dogs and bikers welcome.'
 
-// The site's public address, used for absolute links in social previews.
-// On Vercel this comes from the production domain automatically; SITE_URL
-// overrides it when hosting somewhere else.
-function siteUrl() {
-  if (process.env.SITE_URL) return process.env.SITE_URL
-  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-  return 'http://localhost:3000'
-}
-
 export async function generateMetadata(): Promise<Metadata> {
   const venue = await getVenueInfo()
   const name = `${venue.name} Café`
   return {
     metadataBase: new URL(siteUrl()),
+    // Each page names its own address as the main one
+    alternates: { canonical: './' },
     title: { default: `${name} | Breakfast, coffee & cake in Welshpool`, template: `%s | ${name}, Welshpool` },
     description: SITE_DESCRIPTION,
     openGraph: {
