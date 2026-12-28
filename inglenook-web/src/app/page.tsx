@@ -378,9 +378,14 @@ export default async function HomePage() {
                 Birthdays, christenings, funerals, work dos or just a get-together. Sharon and the team put together
                 fresh, homemade platters and boxes and deliver them to your door.
               </p>
-              <Link href="/buffets" className="btn-primary mt-8">
-                Plan a buffet <ArrowRight className="h-4 w-4" />
-              </Link>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <Link href="/buffets" className="btn-primary">
+                  Plan a buffet <ArrowRight className="h-4 w-4" />
+                </Link>
+                <Link href="/menus#buffet" className="btn-ghost text-forest-800">
+                  Menu &amp; prices
+                </Link>
+              </div>
             </div>
           </div>
         </div>

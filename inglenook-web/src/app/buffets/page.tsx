@@ -1,9 +1,10 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
+import Link from 'next/link'
 import { reviewsTagged } from '@/lib/data/reviews'
 import { PageHero } from '@/components/ui/PageHero'
 import { ReviewCard } from '@/components/ui/Reviews'
-import { Facebook, Phone } from '@/components/ui/Icons'
+import { ArrowRight, Facebook, Phone } from '@/components/ui/Icons'
 import { telHref } from '@/lib/format'
 
 export const metadata: Metadata = {
@@ -69,9 +70,9 @@ export default function BuffetsPage() {
           position: 'center 35%',
         }}
       >
-        <a href={tel} className="btn-primary">
-          <Phone className="h-4 w-4" /> Call Sharon
-        </a>
+        <Link href="/menus#buffet" className="btn-primary">
+          Menu &amp; prices <ArrowRight className="h-4 w-4" />
+        </Link>
         <a href={BUFFET_FACEBOOK} target="_blank" rel="noopener noreferrer" className="btn-ghost text-forest-800">
           <Facebook className="h-4 w-4" /> Little Nook on Facebook
         </a>
@@ -141,6 +142,9 @@ export default function BuffetsPage() {
               <a href={tel} className="btn-yolk text-lg">
                 <Phone className="h-5 w-5" /> {BUFFET_PHONE}
               </a>
+              <Link href="/menus#buffet" className="btn-ghost-light">
+                Menu &amp; prices
+              </Link>
               <a href={BUFFET_FACEBOOK} target="_blank" rel="noopener noreferrer" className="btn-ghost-light">
                 <Facebook className="h-4 w-4" /> Facebook
               </a>
