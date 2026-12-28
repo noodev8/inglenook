@@ -4,7 +4,7 @@ import './globals.css'
 import { Header, Footer } from '@/components/layout'
 import { getVenueInfo, getOpeningHours } from '@/lib/services/venue'
 import { orderedDays } from '@/lib/hours'
-import { siteUrl } from '@/lib/site'
+import { SITE_URL } from '@/lib/site'
 
 const bricolage = Bricolage_Grotesque({
   variable: '--font-bricolage',
@@ -28,7 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const venue = await getVenueInfo()
   const name = `${venue.name} Café`
   return {
-    metadataBase: new URL(siteUrl()),
+    metadataBase: new URL(SITE_URL),
     // Each page names its own address as the main one
     alternates: { canonical: './' },
     title: { default: `${name} | Breakfast, coffee & cake in Welshpool`, template: `%s | ${name}, Welshpool` },
