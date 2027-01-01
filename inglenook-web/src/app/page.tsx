@@ -104,11 +104,11 @@ export default async function HomePage() {
             </Link>
             <Link href="/menus" aria-label="See the menu" className="card absolute -bottom-8 left-0 aspect-[4/3] w-[52%] rotate-[3deg] border-[6px] border-cream-50 shadow-2xl">
               <Image
-                src="/images/cafe/breakfast-menu.jpg"
-                alt="A cooked breakfast with beans, egg, sausages and a hash brown next to the Inglenook menu"
+                src="/images/cafe/black-pudding.webp"
+                alt="A full cooked breakfast with black pudding, bacon, sausages, eggs, beans, mushrooms, tomatoes, hash browns and toast"
                 fill
                 sizes="(min-width: 1024px) 24vw, 50vw"
-                className="object-cover"
+                className="object-cover object-[center_65%]"
               />
             </Link>
             <Sticker
